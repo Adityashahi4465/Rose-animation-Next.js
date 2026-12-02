@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="theme-color" content="#000000" />
+
+    <title>Magical Rose</title>
+  </head>
+
+  <body>
+    <!-- THREE.JS RENDERING AREA -->
+
+    <div id="app"></div>
+
+    <!-- BRANDING -->
+
+    <header class="heading">
+      <h1>A rose for a queen of roses</h1>
+
+      <p>A flower made by aditya.</p>
+    </header>
+
+    <!-- TOP ACTIONS -->
+
+    <div class="top-actions">
+      <!-- CONTROLLER TOGGLE (uncomment with .panel below to re-enable)
+      <button id="hide">Hide controls</button>
+      -->
+
+      <button id="assemble" class="active">Assemble</button>
+
+      <button id="disassemble">Disassemble</button>
+
+      <button id="fullscreen">Fullscreen</button>
+    </div>
+
+    <!-- CONTROL PANEL (commented out — uncomment to restore controller UI)
+    <aside class="panel">
+      <div class="panel-heading">
+        <h2>Customize</h2>
+
+        <p>Make the magic your own.</p>
+      </div>
+
+      <!- - DISPLAY MODE - ->
+
+      <div class="switch">
+        <button id="solid">Solid</button>
+
+        <button id="particles" class="active">Particles</button>
+      </div>
+
+      <!- - FORMATION ANIMATION - ->
+
+      <div class="button-row">
+        <button id="form" class="primary">Disintegrate</button>
+
+        <button id="replay">Replay</button>
+      </div>
+
+      <!- - PARTICLE SETTINGS - ->
+
+      <fieldset id="particleSettings">
+        <details open>
+          <summary>Particle appearance</summary>
+
+          <label class="field" for="density">
+            Particle density
+
+            <span id="densityValue"> 70,000 </span>
+          </label>
+
+          <input
+            type="range"
+            id="density"
+            min="5000"
+            max="100000"
+            step="5000"
+            value="70000"
+          />
+
+          <label class="field" for="size">
+            Particle size
+
+            <span id="sizeValue">1.60</span>
+          </label>
+
+          <input
+            type="range"
+            id="size"
+            min="0.7"
+            max="4"
+            step="0.05"
+            value="1.60"
+          />
+
+          <label class="field" for="brightness">
+            Brightness
+
+            <span id="brightnessValue">2.2</span>
+          </label>
+
+          <input
+            type="range"
+            id="brightness"
+            min="0.5"
+            max="4"
+            step="0.1"
+            value="2.2"
+          />
+
+          <label class="field" for="bloom">
+            Cinematic glow
+
+            <span id="bloomValue">0.55</span>
+          </label>
+
+          <input
+            type="range"
+            id="bloom"
+            min="0"
+            max="2"
+            step="0.05"
+            value="0.55"
+          />
+        </details>
+
+        <!- - ENERGY SPIRAL - ->
+
+        <details open>
+          <summary>Magical energy</summary>
+
+          <label class="toggle-row">
+            Green energy spiral
+
+            <input type="checkbox" id="spiral" checked />
+          </label>
+
+          <label class="toggle-row">
+            Floating particles
+
+            <input type="checkbox" id="sparks" checked />
+          </label>
+
+          <label class="field" for="duration">
+            Animation duration
+
+            <span id="durationValue">8.0s</span>
+          </label>
+
+          <input
+            type="range"
+            id="duration"
+            min="2"
+            max="12"
+            step="0.5"
+            value="8"
+          />
+
+          <label class="field" for="turns">
+            Spiral rotations
+
+            <span id="turnsValue">3.3</span>
+          </label>
+
+          <input
+            type="range"
+            id="turns"
+            min="1"
+            max="6"
+            step="0.1"
+            value="3.3"
+          />
+
+          <label class="field" for="trail">
+            Trail length
+
+            <span id="trailValue">0.84</span>
+          </label>
+
+          <input
+            type="range"
+            id="trail"
+            min="0.1"
+            max="1"
+            step="0.02"
+            value="0.84"
+          />
+
+          <label class="field" for="energyBrightness">
+            Energy brightness
+
+            <span id="energyBrightnessValue"> 4.0 </span>
+          </label>
+
+          <input
+            type="range"
+            id="energyBrightness"
+            min="0.5"
+            max="5"
+            step="0.1"
+            value="4.0"
+          />
+
+          <label class="field" for="energySize">
+            Energy particle size
+
+            <span id="energySizeValue"> 3.9 </span>
+          </label>
+
+          <input
+            type="range"
+            id="energySize"
+            min="0.5"
+            max="5"
+            step="0.1"
+            value="3.9"
+          />
+        </details>
+
+        <!- - INTERACTION - ->
+
+        <details>
+          <summary>Interaction</summary>
+
+          <label class="toggle-row">
+            Cursor repulsion
+
+            <input type="checkbox" id="interaction" checked />
+          </label>
+        </details>
+      </fieldset>
+
+      <!- - CAMERA SETTINGS - ->
+
+      <details open>
+        <summary>Camera & performance</summary>
+
+        <label class="toggle-row">
+          Auto rotation
+
+          <input type="checkbox" id="rotate" checked />
+        </label>
+
+        <label class="field" for="quality"> Graphics quality </label>
+
+        <select id="quality">
+          <option value="low">Low — Performance</option>
+
+          <option value="medium">Medium — Balanced</option>
+
+          <option value="high" selected>High — Visual quality</option>
+        </select>
+
+        <button id="reset" class="full-width">Reset camera</button>
+      </details>
+    </aside>
+    -->
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+      <span id="fps"> Initializing renderer... </span>
+
+      <span class="instructions">
+        Drag to rotate · Scroll or pinch to zoom
+      </span>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

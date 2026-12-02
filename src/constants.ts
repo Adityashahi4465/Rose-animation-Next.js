@@ -1,0 +1,52 @@
+// ========================================
+// DEFAULT ENGINE & VISUAL CONSTANTS
+// Edit values here to customize appearance
+// ========================================
+
+export type DisplayMode = 'solid' | 'particles';
+export type QualityLevel = 'low' | 'medium' | 'high';
+
+export const ENGINE_CONSTANTS = {
+  // Display & formation
+  mode: 'particles' as DisplayMode,
+  maxParticles: 100000,
+
+  // Particle appearance (matches reference settings)
+  particleDensity: 70000,
+  particleSize: 1.60,
+  particleBrightness: 2.2,
+  cinematicGlow: 0.55,
+  bloomRadius: 0.35,
+  bloomThreshold: 0.15,
+
+  // Magical energy
+  greenEnergySpiral: true,
+  floatingParticles: true,
+  animationDuration: 8.0,
+  spiralRotations: 3.3,
+  trailLength: 0.84,
+  energyBrightness: 4.0,
+  energyParticleSize: 3.9,
+  spiralParticleCount: 1500,
+  sparkParticleCount: 700,
+
+  // Interaction & camera
+  cursorRepulsion: true,
+  autoRotate: true,
+  autoRotateSpeed: 0.65,
+  cameraFov: 40,
+  cameraPosition: [3.6, 2.0, 5.8] as const,
+  cameraTarget: [0, -0.62, 0] as const,
+
+  // Quality & 120 FPS performance target
+  quality: 'high' as QualityLevel,
+  targetFps: 120,
+  fpsDropThreshold: 110,
+  maxPixelRatio: {
+    low: 0.85,
+    medium: 1.25,
+    high: 2.0,
+  } as Record<QualityLevel, number>,
+  minAdaptivePixelRatio: 1.0,
+  pixelRatioStep: 0.15,
+} as const;
