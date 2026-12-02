@@ -38,6 +38,12 @@ export const ENGINE_CONSTANTS = {
   cameraPosition: [3.6, 2.0, 5.8] as const,
   cameraTarget: [0, -0.62, 0] as const,
 
+  // Background music (place file at public/raabta.mp3)
+  musicPath: '/raabta.mp3',
+  musicVolume: 0.45,
+  musicLoop: true,
+  musicStartTime: 8,
+
   // Quality & 120 FPS performance target
   quality: 'high' as QualityLevel,
   targetFps: 120,

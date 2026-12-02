@@ -300,11 +300,113 @@ const assembleButton =
 const disassembleButton =
   get<HTMLButtonElement>('disassemble');
 
+const musicButton =
+  get<HTMLButtonElement>('music');
+
 const fullscreenButton =
   get<HTMLButtonElement>('fullscreen');
 
 const fpsLabel =
   get<HTMLElement>('fps');
+
+// ========================================
+// BACKGROUND MUSIC (Raabta)
+// ========================================
+
+const bgMusic = new Audio(ENGINE_CONSTANTS.musicPath);
+bgMusic.loop = false;
+bgMusic.volume = ENGINE_CONSTANTS.musicVolume;
+bgMusic.preload = 'auto';
+
+let musicManuallyMuted = false;
+
+function seekToMusicStart() {
+  if (
+    bgMusic.readyState >= 1 &&
+    bgMusic.currentTime < ENGINE_CONSTANTS.musicStartTime
+  ) {
+    bgMusic.currentTime = ENGINE_CONSTANTS.musicStartTime;
+  }
+}
+
+bgMusic.addEventListener('loadedmetadata', seekToMusicStart);
+
+bgMusic.addEventListener('ended', () => {
+  if (!ENGINE_CONSTANTS.musicLoop || musicManuallyMuted) return;
+  bgMusic.currentTime = ENGINE_CONSTANTS.musicStartTime;
+  void bgMusic.play();
+});
+
+function updateMusicUI(playing: boolean) {
+  musicButton.textContent = playing ? 'Music: On' : 'Music: Off';
+  musicButton.classList.toggle('active', playing);
+}
+
+async function startMusic() {
+  if (musicManuallyMuted) return;
+  try {
+    bgMusic.muted = false;
+    seekToMusicStart();
+    if (bgMusic.paused) {
+      await bgMusic.play();
+    }
+    updateMusicUI(true);
+  } catch {
+    // Unmuted autoplay was blocked by the browser.
+    // Start muted playback so audio is pre-buffered and ready to unmute on first gesture.
+    try {
+      bgMusic.muted = true;
+      seekToMusicStart();
+      if (bgMusic.paused) {
+        await bgMusic.play();
+      }
+    } catch {
+      // Ignore if even muted playback is blocked.
+    }
+    updateMusicUI(false);
+  }
+}
+
+musicButton.onclick = async () => {
+  if (bgMusic.paused || bgMusic.muted) {
+    musicManuallyMuted = false;
+    try {
+      bgMusic.muted = false;
+      seekToMusicStart();
+      if (bgMusic.paused) {
+        await bgMusic.play();
+      }
+      updateMusicUI(true);
+    } catch (error) {
+      console.warn(
+        `Could not play ${ENGINE_CONSTANTS.musicPath}. Ensure public/raabta.mp3 exists.`,
+        error
+      );
+      updateMusicUI(false);
+    }
+  } else {
+    musicManuallyMuted = true;
+    bgMusic.pause();
+    updateMusicUI(false);
+  }
+};
+
+// Attempt unmuted autoplay on open (succeeds when browser MEI/settings allow),
+// and unmute immediately on the first click, tap, drag, or key press.
+void startMusic();
+
+const unlockAudioOnFirstGesture = () => {
+  void startMusic();
+  window.removeEventListener('pointerdown', unlockAudioOnFirstGesture, true);
+  window.removeEventListener('touchstart', unlockAudioOnFirstGesture, true);
+  window.removeEventListener('keydown', unlockAudioOnFirstGesture, true);
+  window.removeEventListener('click', unlockAudioOnFirstGesture, true);
+};
+
+window.addEventListener('pointerdown', unlockAudioOnFirstGesture, { capture: true, once: true });
+window.addEventListener('touchstart', unlockAudioOnFirstGesture, { capture: true, once: true });
+window.addEventListener('keydown', unlockAudioOnFirstGesture, { capture: true, once: true });
+window.addEventListener('click', unlockAudioOnFirstGesture, { capture: true, once: true });
 
 assembleButton.onclick = () => {
   targetFormation = 1;
