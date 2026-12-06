@@ -1,12 +1,17 @@
-// ========================================
-// DEFAULT ENGINE & VISUAL CONSTANTS
-// Edit values here to customize appearance
-// ========================================
+import type { AnimationId } from './animations/registry';
+import type { DisplayMode, QualityLevel } from './engine/types';
 
-export type DisplayMode = 'solid' | 'particles';
-export type QualityLevel = 'low' | 'medium' | 'high';
+export type { AnimationId, DisplayMode, QualityLevel };
+
+// ========================================
+// CENTRAL ENGINE & ANIMATION CONFIGURATION
+// Edit values here to switch animations or tune visuals without UI changes.
+// ========================================
 
 export const ENGINE_CONSTANTS = {
+  // Active animation to trigger on load (defined in src/animations/registry.ts)
+  activeAnimation: 'a-love-that-never-reached-you' as AnimationId,
+
   // Display & formation
   mode: 'particles' as DisplayMode,
   maxParticles: 100000,
@@ -42,7 +47,7 @@ export const ENGINE_CONSTANTS = {
   musicPath: '/raabta.mp3',
   musicVolume: 0.45,
   musicLoop: true,
-  musicStartTime: 8,
+  musicStartTime: 5,
 
   // Quality & 120 FPS performance target
   quality: 'high' as QualityLevel,
