@@ -27,6 +27,7 @@ export interface EngineHostOptions {
   cameraFov: number;
   cameraPosition: readonly [number, number, number];
   cameraTarget: readonly [number, number, number];
+  formationSpeed?: number;
   onFps?: (fps: number, drawCalls: number) => void;
 }
 
@@ -257,7 +258,10 @@ export class EngineHost {
     this.controls.update(delta);
 
     const distance = this.targetFormation - this.formation;
-    const step = Math.min(Math.abs(distance), delta * 0.46);
+    const step = Math.min(
+      Math.abs(distance),
+      delta * (this.options.formationSpeed ?? 0.46)
+    );
     this.formation += Math.sign(distance) * step;
 
     const targetPointer =

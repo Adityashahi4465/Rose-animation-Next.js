@@ -1,9 +1,13 @@
-import { mountUnspokenStory, type StoryInstance } from '../unspoken/storyRunner';
+import { mountStory, type StoryInstance } from '../../engine/story/storyRunner';
+import { createAlmostTargets } from './shapes/index';
+import { ALMOST_YOURS_STORY } from './story';
+
+export type { StoryInstance };
 
 /**
  * Story 2: "Almost Yours"
- * Completely separate from other animations and preserves the original zip implementation untouched.
+ * Only this story's unique shapes and chapters live in this folder.
  */
 export function createAlmostYoursStory(container: HTMLElement): StoryInstance {
-  return mountUnspokenStory(container, 'almost');
+  return mountStory(container, ALMOST_YOURS_STORY, createAlmostTargets);
 }

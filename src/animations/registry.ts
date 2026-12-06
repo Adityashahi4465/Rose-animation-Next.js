@@ -1,41 +1,38 @@
 import type { SceneAnimation } from '../engine';
-import { createAlmostYoursStory } from './almostYours';
-import { createLoveNeverReachedStory } from './loveNeverReached';
-import { createRoseAnimation } from './rose';
-import { createRoseMorphAnimation } from './roseMorph';
-import type { StoryInstance } from './unspoken/storyRunner';
+import type { StoryInstance } from '../engine/story/storyRunner';
 
-export type AnimationEntry =
+export type LoadedAnimation =
   | { kind: 'scene'; create: () => SceneAnimation }
   | { kind: 'story'; mount: (container: HTMLElement) => StoryInstance };
 
 /**
- * Central registry for all animations.
- * Each animation is isolated in its own folder under src/animations/.
+ * Lazy-loaded animation registry.
+ * Vite code-splits each animation into its own chunk so only the active
+ * animation in src/constants.ts is downloaded and initialized.
  */
 export const ANIMATION_REGISTRY = {
-  rose: {
-    kind: 'scene',
-    create: () => createRoseAnimation(),
+  rose: async (): Promise<LoadedAnimation> => {
+    const { createRoseAnimation } = await import('./rose');
+    return { kind: 'scene', create: () => createRoseAnimation() };
   },
-  'rose-morph': {
-    kind: 'scene',
-    create: () => createRoseMorphAnimation(),
+  'rose-morph': async (): Promise<LoadedAnimation> => {
+    const { createRoseMorphAnimation } = await import('./roseMorph');
+    return { kind: 'scene', create: () => createRoseMorphAnimation() };
   },
-  'a-love-that-never-reached-you': {
-    kind: 'story',
-    mount: (container) => createLoveNeverReachedStory(container),
+  'a-love-that-never-reached-you': async (): Promise<LoadedAnimation> => {
+    const { createLoveNeverReachedStory } = await import('./loveNeverReached');
+    return {
+      kind: 'story',
+      mount: (container) => createLoveNeverReachedStory(container),
+    };
   },
-  'almost-yours': {
-    kind: 'story',
-    mount: (container) => createAlmostYoursStory(container),
+  'almost-yours': async (): Promise<LoadedAnimation> => {
+    const { createAlmostYoursStory } = await import('./almostYours');
+    return {
+      kind: 'story',
+      mount: (container) => createAlmostYoursStory(container),
+    };
   },
-} satisfies Record<string, AnimationEntry>;
+} satisfies Record<string, () => Promise<LoadedAnimation>>;
 
 export type AnimationId = keyof typeof ANIMATION_REGISTRY;
-
-export function createAnimation(
-  id: 'rose' | 'rose-morph'
-): SceneAnimation {
-  return ANIMATION_REGISTRY[id].create();
-}

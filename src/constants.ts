@@ -12,6 +12,14 @@ export const ENGINE_CONSTANTS = {
   // Active animation to trigger on load (defined in src/animations/registry.ts)
   activeAnimation: 'a-love-that-never-reached-you' as AnimationId,
 
+  // Timing & transition speeds (higher seconds = slower, smoother)
+  formationSpeed: 0.6, // Assemble / Disassemble speed (default was 0.46)
+  morphHoldSeconds: 6.0, // How long rose-morph holds each shape
+  morphTransitionSeconds: 7.0, // How long rose-morph takes to disperse & morph
+  storyChapterSeconds: 9, // Seconds per chapter for story animations (5 chapters = 45s)
+  storyFirstMorphSeconds: 4.5, // Chapter 1 morph duration (seconds)
+  storyMorphSeconds: 3.8, // Chapters 2-5 morph duration (seconds)
+
   // Display & formation
   mode: 'particles' as DisplayMode,
   maxParticles: 100000,

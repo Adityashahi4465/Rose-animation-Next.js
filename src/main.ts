@@ -22,11 +22,12 @@ const fpsLabel = get<HTMLElement>('fps');
 // ENGINE INITIALIZATION & ACTIVE ANIMATION
 // ========================================
 
-const selected = ANIMATION_REGISTRY[ENGINE_CONSTANTS.activeAnimation];
+void ANIMATION_REGISTRY[ENGINE_CONSTANTS.activeAnimation]().then((selected) => {
+  if (selected.kind === 'story') {
+    selected.mount(app);
+    return;
+  }
 
-if (selected.kind === 'story') {
-  selected.mount(app);
-} else {
   const engine = new EngineHost(app, {
     ...ENGINE_CONSTANTS,
     onFps: (fps, drawCalls) => {
@@ -52,7 +53,7 @@ if (selected.kind === 'story') {
     disassembleButton.classList.add('active');
     assembleButton.classList.remove('active');
   };
-}
+});
 
 // ========================================
 // BACKGROUND MUSIC (Raabta)

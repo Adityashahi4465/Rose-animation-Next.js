@@ -1,12 +1,11 @@
+import { ENGINE_CONSTANTS } from '../../constants';
 import './story.css';
 import { createCinema, type CinemaEngine, type Playback } from './engine';
 import {
-  CHAPTER_SECONDS,
-  QUALITY,
-  stories,
-  TOTAL_SECONDS,
-  type StoryId,
-} from './stories';
+  STORY_QUALITY,
+  type StoryDefinition,
+  type TargetCollection,
+} from './types';
 
 export interface StoryInstance {
   dispose(): void;
@@ -16,18 +15,19 @@ const formatTime = (seconds: number) =>
   `00:${String(Math.floor(seconds)).padStart(2, '0')}`;
 
 /**
- * Mounts an Unspoken story animation untouched inside `container`.
+ * Shared story stage runner: creates the cinema canvas, captions, and playback controls,
+ * delegating shape generation to the story's own `buildTargets`.
  */
-export function mountUnspokenStory(
+export function mountStory(
   container: HTMLElement,
-  story: StoryId
+  story: StoryDefinition,
+  buildTargets: (hand?: Int16Array) => TargetCollection
 ): StoryInstance {
-  const data = stories[story];
   const controller = new AbortController();
   let engine: CinemaEngine | null = null;
   let currentQuality = 0;
 
-  // Hide the rose-mode branding/top-actions/footer so the story owns the screen cleanly
+  // Hide rose-mode chrome so the story owns the full viewport
   document.querySelector<HTMLElement>('.heading')?.style.setProperty('display', 'none');
   document.querySelector<HTMLElement>('.top-actions')?.style.setProperty('display', 'none');
   document.querySelector<HTMLElement>('.footer')?.style.setProperty('display', 'none');
@@ -37,14 +37,14 @@ export function mountUnspokenStory(
 
   const canvas = document.createElement('canvas');
   canvas.className = 'stage';
-  canvas.setAttribute('aria-label', `${data.title} 3D particle animation`);
+  canvas.setAttribute('aria-label', `${story.title} 3D particle animation`);
 
   const header = document.createElement('header');
   header.className = 'cinema-header';
   header.innerHTML = `
     <div>
-      <p class="eyebrow">UNSPOKEN</p>
-      <h1>${data.title}</h1>
+      <p class="eyebrow">UNSPOKEN / PARTICLE CINEMA</p>
+      <h1>${story.title}</h1>
     </div>
   `;
 
@@ -69,7 +69,7 @@ export function mountUnspokenStory(
 
   const status = document.createElement('div');
   status.className = 'status';
-  status.textContent = `${QUALITY[0].count.toLocaleString()} PARTICLES · THREE.JS · 0 FPS`;
+  status.textContent = `${STORY_QUALITY[0].count.toLocaleString()} PARTICLES · THREE.JS · 0 FPS`;
 
   const row = document.createElement('div');
   row.className = 'control-row';
@@ -82,21 +82,24 @@ export function mountUnspokenStory(
   replayBtn.textContent = 'Replay';
   replayBtn.disabled = true;
 
+  const chapterSeconds = ENGINE_CONSTANTS.storyChapterSeconds;
+  const totalSeconds = chapterSeconds * story.scenes.length;
+
   const seekInput = document.createElement('input');
   seekInput.type = 'range';
   seekInput.ariaLabel = 'Story progress';
   seekInput.min = '0';
-  seekInput.max = String(TOTAL_SECONDS);
+  seekInput.max = String(totalSeconds);
   seekInput.step = '0.01';
   seekInput.value = '0';
   seekInput.disabled = true;
 
   const timeSpan = document.createElement('span');
   timeSpan.className = 'time';
-  timeSpan.textContent = `00:00 / ${formatTime(TOTAL_SECONDS)}`;
+  timeSpan.textContent = `00:00 / ${formatTime(totalSeconds)}`;
 
   const qualityBtn = document.createElement('button');
-  qualityBtn.textContent = QUALITY[0].name;
+  qualityBtn.textContent = STORY_QUALITY[0].name;
   qualityBtn.disabled = true;
 
   const fsBtn = document.createElement('button');
@@ -111,11 +114,11 @@ export function mountUnspokenStory(
   function onUpdate(state: Playback) {
     currentQuality = state.quality;
     const index = Math.min(
-      data.scenes.length - 1,
-      Math.floor(state.time / CHAPTER_SECONDS)
+      story.scenes.length - 1,
+      Math.floor(state.time / chapterSeconds)
     );
-    const chapter = data.scenes[index];
-    const local = state.time - index * CHAPTER_SECONDS;
+    const chapter = story.scenes[index];
+    const local = state.time - index * chapterSeconds;
 
     caption.style.opacity = String(
       0.25 + 0.75 * Math.min(1, Math.max(0, (local - 0.35) / 1.1))
@@ -127,16 +130,16 @@ export function mountUnspokenStory(
 
     playBtn.textContent = state.playing ? 'Pause' : 'Play';
     seekInput.value = String(state.time);
-    timeSpan.textContent = `${formatTime(state.time)} / ${formatTime(TOTAL_SECONDS)}`;
-    qualityBtn.textContent = QUALITY[state.quality].name;
-    status.textContent = `${QUALITY[state.quality].count.toLocaleString()} PARTICLES · THREE.JS · ${state.fps} FPS`;
+    timeSpan.textContent = `${formatTime(state.time)} / ${formatTime(totalSeconds)}`;
+    qualityBtn.textContent = STORY_QUALITY[state.quality].name;
+    status.textContent = `${STORY_QUALITY[state.quality].count.toLocaleString()} PARTICLES · THREE.JS · ${state.fps} FPS`;
   }
 
   playBtn.onclick = () => engine?.play();
   replayBtn.onclick = () => engine?.replay();
   seekInput.oninput = () => engine?.seek(Number(seekInput.value));
   qualityBtn.onclick = () =>
-    engine?.quality((currentQuality + 1) % QUALITY.length);
+    engine?.quality((currentQuality + 1) % STORY_QUALITY.length);
   fsBtn.onclick = async () => {
     try {
       if (document.fullscreenElement) {
@@ -154,6 +157,7 @@ export function mountUnspokenStory(
       const instance = await createCinema(
         canvas,
         story,
+        buildTargets,
         onUpdate,
         controller.signal
       );
