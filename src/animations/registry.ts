@@ -5,34 +5,47 @@ export type LoadedAnimation =
   | { kind: 'scene'; create: () => SceneAnimation }
   | { kind: 'story'; mount: (container: HTMLElement) => StoryInstance };
 
+export enum AnimationId {
+  Rose = 'rose',
+  RoseMorph = 'rose-morph',
+  LoveNeverReached = 'a-love-that-never-reached-you',
+  AlmostYours = 'almost-yours',
+  ParticlePortrait = 'particle-portrait',
+}
+
 /**
  * Lazy-loaded animation registry.
  * Vite code-splits each animation into its own chunk so only the active
  * animation in src/constants.ts is downloaded and initialized.
  */
 export const ANIMATION_REGISTRY = {
-  rose: async (): Promise<LoadedAnimation> => {
+  [AnimationId.Rose]: async (): Promise<LoadedAnimation> => {
     const { createRoseAnimation } = await import('./rose');
     return { kind: 'scene', create: () => createRoseAnimation() };
   },
-  'rose-morph': async (): Promise<LoadedAnimation> => {
+  [AnimationId.RoseMorph]: async (): Promise<LoadedAnimation> => {
     const { createRoseMorphAnimation } = await import('./roseMorph');
     return { kind: 'scene', create: () => createRoseMorphAnimation() };
   },
-  'a-love-that-never-reached-you': async (): Promise<LoadedAnimation> => {
+  [AnimationId.LoveNeverReached]: async (): Promise<LoadedAnimation> => {
     const { createLoveNeverReachedStory } = await import('./loveNeverReached');
     return {
       kind: 'story',
       mount: (container) => createLoveNeverReachedStory(container),
     };
   },
-  'almost-yours': async (): Promise<LoadedAnimation> => {
+  [AnimationId.AlmostYours]: async (): Promise<LoadedAnimation> => {
     const { createAlmostYoursStory } = await import('./almostYours');
     return {
       kind: 'story',
       mount: (container) => createAlmostYoursStory(container),
     };
   },
-} satisfies Record<string, () => Promise<LoadedAnimation>>;
-
-export type AnimationId = keyof typeof ANIMATION_REGISTRY;
+  [AnimationId.ParticlePortrait]: async (): Promise<LoadedAnimation> => {
+    const { createPortraitExperience } = await import('./portrait');
+    return {
+      kind: 'story',
+      mount: (container) => createPortraitExperience(container),
+    };
+  },
+} satisfies Record<AnimationId, () => Promise<LoadedAnimation>>;

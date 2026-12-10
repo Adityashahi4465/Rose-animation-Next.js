@@ -1,7 +1,8 @@
-import type { AnimationId } from './animations/registry';
+import { AnimationId } from './animations/registry';
 import type { DisplayMode, QualityLevel } from './engine/types';
 
-export type { AnimationId, DisplayMode, QualityLevel };
+export { AnimationId };
+export type { DisplayMode, QualityLevel };
 
 // ========================================
 // CENTRAL ENGINE & ANIMATION CONFIGURATION
@@ -10,7 +11,7 @@ export type { AnimationId, DisplayMode, QualityLevel };
 
 export const ENGINE_CONSTANTS = {
   // Active animation to trigger on load (defined in src/animations/registry.ts)
-  activeAnimation: 'a-love-that-never-reached-you' as AnimationId,
+  activeAnimation: AnimationId.ParticlePortrait,
 
   // Timing & transition speeds (higher seconds = slower, smoother)
   formationSpeed: 0.6, // Assemble / Disassemble speed (default was 0.46)
