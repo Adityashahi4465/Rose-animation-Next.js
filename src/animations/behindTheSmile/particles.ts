@@ -38,29 +38,126 @@ export function createSmileParticles(config: SmileConfig, clock: () => number,
   group.add(points);
   const tears = createTears(config);
   group.add(tears.points);
-  // Restrained, independent dust in the negative space.
-  const dustGeo = new THREE.BufferGeometry(), dustPos = new Float32Array(1400 * 3);
-  for (let i = 0; i < dustPos.length; i++) dustPos[i] = (rnd() - 0.5) * 12;
+  // Twinkling stars & dreamy soft bokeh orbiting in the surrounding negative space (portrait-inspired).
+  const dustCount = 2400;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(dustCount * 3);
+  const dustSeeds = new Float32Array(dustCount * 3);
+  const dustSizes = new Float32Array(dustCount);
+  const dustColors = new Float32Array(dustCount * 3);
+  const starPalette: [number, number, number][] = [
+    [1.0, 0.84, 0.56],  // champagne gold
+    [1.0, 0.64, 0.42],  // warm amber
+    [0.88, 0.52, 0.78], // soft rose
+    [0.62, 0.34, 0.92], // delicate violet
+  ];
+  for (let i = 0; i < dustCount; i++) {
+    const i3 = i * 3;
+    const radius = 1.6 + rnd() * 5.2;
+    const theta = rnd() * Math.PI * 2;
+    dustPos[i3] = Math.cos(theta) * radius;
+    dustPos[i3 + 1] = (rnd() - 0.5) * 6.2;
+    dustPos[i3 + 2] = Math.sin(theta) * radius - 1.2;
+
+    dustSeeds[i3] = rnd();
+    dustSeeds[i3 + 1] = rnd();
+    dustSeeds[i3 + 2] = rnd();
+
+    const isBokeh = rnd() > 0.82;
+    dustSizes[i] = isBokeh ? 5.2 + rnd() * 6.8 : 0.75 + rnd() * 1.5;
+
+    const col = starPalette[Math.floor(rnd() * starPalette.length)];
+    dustColors[i3] = col[0];
+    dustColors[i3 + 1] = col[1];
+    dustColors[i3 + 2] = col[2];
+  }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dustSeeds, 3));
+  dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dustSizes, 1));
+  dustGeo.setAttribute('aColor', new THREE.BufferAttribute(dustColors, 3));
   const dustMat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uOpacity: uniforms.uOpacity, uViewport: uniforms.uViewport },
-    vertexShader: `uniform float uTime, uViewport; varying float vTwinkle;
-      void main(){ vec3 p=position; p.y+=0.10*sin(uTime*0.16+p.x); p.x+=0.15*sin(uTime*0.1+p.z);
-      vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv;
-      gl_PointSize=clamp(uViewport*0.009/-mv.z,0.5,2.5);
-      vTwinkle=0.1+0.20*pow(0.5+0.5*sin(uTime*0.7+position.x*17.0),8.0); }`,
-    fragmentShader: `uniform float uOpacity; varying float vTwinkle;
-      void main(){float r=length(gl_PointCoord-0.5)*2.0;if(r>1.0)discard;
-      gl_FragColor=vec4(0.65,0.48,0.7,(1.0-r)*vTwinkle*uOpacity);}`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uOpacity: uniforms.uOpacity,
+      uPixelRatio: { value: 1 },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aSeed;
+      attribute float aSize;
+      attribute vec3 aColor;
+
+      uniform float uTime;
+      uniform float uPixelRatio;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vBokeh;
+
+      void main() {
+        float t = uTime * (0.12 + aSeed.y * 0.16);
+        vec3 p = position;
+        p.x += sin(t + aSeed.z * 25.0) * 0.24;
+        p.y += cos(t * 0.8 + aSeed.x * 31.0) * 0.22;
+        p.z += sin(t * 1.1 + aSeed.y * 19.0) * 0.24;
+
+        float ang = uTime * (0.03 + aSeed.z * 0.04);
+        float cs = cos(ang);
+        float sn = sin(ang);
+        p.xz = mat2(cs, -sn, sn, cs) * p.xz;
+
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+
+        float twinkle = 0.55 + 0.45 * sin(uTime * (1.4 + aSeed.z * 2.2) + aSeed.x * 60.0);
+        float isBokeh = step(4.5, aSize);
+        float boost = mix(0.62, 0.24, isBokeh);
+
+        vColor = aColor * (0.85 + 0.35 * twinkle);
+        vAlpha = twinkle * boost;
+        vBokeh = isBokeh;
+
+        float depthScale = clamp(4.8 / max(1.0, -mv.z), 0.45, 2.2);
+        gl_PointSize = clamp(aSize * uPixelRatio * depthScale * 2.2, 1.0, 38.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vBokeh;
+
+      void main() {
+        float a = vAlpha * uOpacity;
+        if (a < 0.005) discard;
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv) * 2.0;
+        if (d > 1.0) discard;
+
+        float star = exp(-d * d * 6.8);
+        float softDisc = pow(max(0.0, 1.0 - d * d), 1.75) * 0.34;
+        float bokehCenter = exp(-d * d * 18.0) * 0.52;
+        float shape = mix(star, softDisc + bokehCenter, vBokeh);
+
+        vec3 col = mix(vColor, vec3(1.0, 0.94, 0.88), bokehCenter * vBokeh * 0.48);
+        gl_FragColor = vec4(col, a * shape);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
   });
-  const dust = new THREE.Points(dustGeo, dustMat); group.add(dust);
+  const dust = new THREE.Points(dustGeo, dustMat);
+  dust.frustumCulled = false;
+  group.add(dust);
   const timeline = createTimeline(config);
   const animation: SceneAnimation = {
     id: 'behind-the-smile', group,
     resize(viewport) {
       uniforms.uViewport.value = viewport.height * viewport.pixelRatio;
       tears.material.uniforms.uViewport.value = uniforms.uViewport.value;
+      dustMat.uniforms.uPixelRatio.value = viewport.pixelRatio;
     },
     update() {
       const s = timeline.update(clock(), checkpoint());

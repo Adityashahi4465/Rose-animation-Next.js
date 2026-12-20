@@ -63,15 +63,21 @@ void target(float id, out vec3 p, out vec3 n, out vec3 c, out vec4 d) {
 void main() {
   vec3 a, an, ac, b, bn, bc; vec4 ad, bd;
   target(uFrom, a, an, ac, ad); target(uTo, b, bn, bc, bd);
-  // Short acceleration and braking ramps leave most of the journey at cruise speed.
-  float t = clamp((uMorph - seed * .14) / .86, 0., 1.);
-  float travel = t < .2 ? 3.125*t*t :
-    t > .8 ? 1.-3.125*(1.-t)*(1.-t) : (t-.1)*1.25;
+  // Wider organic stagger + silky quintic ease so particles sweep in flowing waves.
+  float t = clamp((uMorph - seed * .28) / .72, 0., 1.);
+  float travel = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
   float disperse = uFrom==uTo ? 0. : sin(travel * 3.14159265);
-  vec3 cloud = vec3(sin(seed * 123.4), cos(seed * 293.8), sin(seed * 631.1)) * (2.4 + seed * 2.0);
+  float assembleArc = sin(uAssembly * 3.14159265);
+  float flight = max(disperse, assembleArc * 0.85);
+  vec3 cloud = vec3(sin(seed * 123.4), cos(seed * 293.8), sin(seed * 631.1)) * (2.6 + seed * 2.4);
   vec3 p = mix(a, b, travel);
-  p += (cloud * 0.34 + flow(p + seed * 9.0, uTime) * 0.62) * disperse;
-  p = mix(cloud + flow(cloud, uTime) * 0.5, p, uAssembly);
+  // 3D vortex ribbon swirl mid-flight (zero effect once settled)
+  float swirlAng = disperse * (1.85 + seed * 1.45) + (1.0 - uAssembly) * (1.4 + seed * 1.2);
+  float cs = cos(swirlAng), sn = sin(swirlAng);
+  p.xz = mat2(cs, -sn, sn, cs) * p.xz;
+  p += (cloud * 0.42 + flow(p * 0.85 + seed * 9.0, uTime * 1.1) * 0.92) * disperse;
+  vec3 openCloud = cloud + flow(cloud * 0.7, uTime) * 0.65;
+  p = mix(openCloud, p, uAssembly);
   p += 0.002 * sin(uTime * 1.4 + p.y * 2.0) * uAssembly;
   vec3 n = normalize(mix(an, bn, travel));
   vec3 c = mix(ac, bc, travel);
@@ -143,11 +149,17 @@ void main() {
     fine=skin?.69:.55;
   }
   if(detail.x==14.){lit=c;fine=.52;}
+  // Luminous stardust flare strictly during mid-flight transitions (settles cleanly to exact sculpture color)
+  vec3 flightTint = mix(vec3(0.68, 0.34, 1.0), vec3(1.0, 0.78, 0.46), seed);
+  float flightGlow = flight * (0.42 + 0.58 * flash);
+  lit = mix(lit, lit * 0.65 + flightTint * (0.95 + 0.65 * flash), flight * 0.68);
+  vGlow = max(vGlow, flightGlow * 1.4);
   vColor = lit;
   vAlpha = step(.001,fine) * uOpacity * (0.94 + seed * 0.06);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = clamp(uSize * uViewport / -mv.z * (0.88 + seed * 0.26) * fine, 1.0, 10.0);
+  float flightSize = 1.0 + flight * (0.48 + 0.35 * seed);
+  gl_PointSize = clamp(uSize * uViewport / -mv.z * (0.88 + seed * 0.26) * fine * flightSize, 1.0, 10.5);
 }
 `;
 

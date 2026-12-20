@@ -52,6 +52,23 @@ export function createBehindTheSmile(container: HTMLElement): StoryInstance {
   loader.setAttribute('role', 'status');
   loader.innerHTML = `<div class="loader"></div><p>Gathering the unspoken…</p>`;
 
+  const tapCue = document.createElement('div');
+  tapCue.className = 'smile-tap-cue';
+  tapCue.setAttribute('aria-hidden', 'true');
+  tapCue.innerHTML = `
+    <div class="smile-tap-orb">
+      <span class="smile-tap-ring"></span>
+      <span class="smile-tap-ring"></span>
+      <span class="smile-tap-ring"></span>
+      <div class="smile-tap-core">
+        <span class="smile-eq-bar"></span>
+        <span class="smile-eq-bar"></span>
+        <span class="smile-eq-bar"></span>
+      </div>
+    </div>
+    <p class="smile-tap-label">tap to begin with sound</p>
+  `;
+
   const controls = document.createElement('footer');
   controls.className = 'controls';
   controls.hidden = !ui.showControls;
@@ -97,7 +114,7 @@ export function createBehindTheSmile(container: HTMLElement): StoryInstance {
 
   row.append(playBtn, replayBtn, seekInput, timeSpan, qualityBtn, fsBtn);
   controls.append(status, row);
-  root.append(view, header, caption, loader, controls);
+  root.append(view, header, caption, tapCue, loader, controls);
   container.append(root);
 
   const audio = new Audio();
@@ -162,18 +179,22 @@ export function createBehindTheSmile(container: HTMLElement): StoryInstance {
     updatePlay();
     if (audioReady) {
       try {
+        audio.currentTime = Math.min(config.musicStartTime + time, audio.duration);
+        syncRate();
         await audio.play();
       } catch {
-        pause();
+        // Browser blocked autoplay with sound — keep playing visually until first user gesture unlocks audio.
+        resetAnchor();
       }
     }
   };
   const updateClock = () => {
     if (!paused) {
-      if (audioReady) {
+      if (audioReady && !audio.paused) {
         time = Math.max(0, audio.currentTime - config.musicStartTime);
         syncRate();
-      } else if (!audioLoading) {
+        resetAnchor();
+      } else {
         const now = performance.now();
         time = baseTime + (now - baseNow) / 1000 * speedAt(baseTime);
         baseTime = time;
@@ -241,15 +262,37 @@ export function createBehindTheSmile(container: HTMLElement): StoryInstance {
     void request.catch(() => {});
   }, { signal });
 
+  const hideTapCue = () => {
+    tapCue.classList.add('is-hidden');
+  };
+
+  const unlockAudio = () => {
+    hideTapCue();
+    if (!paused && audioReady && audio.paused) {
+      audio.currentTime = Math.min(config.musicStartTime + time, audio.duration);
+      syncRate();
+      void audio.play().catch(() => {});
+    }
+  };
+  window.addEventListener('pointerdown', unlockAudio, { signal, capture: true });
+  window.addEventListener('keydown', unlockAudio, { signal, capture: true });
+
   audio.addEventListener('loadedmetadata', () => {
     audioLoading = false;
     if (!Number.isFinite(audio.duration) || audio.duration <= config.musicStartTime) {
       audioReady = false;
+      hideTapCue();
       return;
     }
     audioReady = true;
-    seek(0);
-    void resume();
+    resetAnchor();
+    if (!paused) {
+      audio.currentTime = Math.min(config.musicStartTime + time, audio.duration);
+      syncRate();
+      void audio.play().then(hideTapCue).catch(() => {
+        resetAnchor();
+      });
+    }
   }, { signal });
   audio.addEventListener('ended', pause, { signal });
   audio.addEventListener('error', () => {
