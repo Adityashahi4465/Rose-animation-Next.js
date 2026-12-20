@@ -11,6 +11,7 @@ export enum AnimationId {
   LoveNeverReached = 'a-love-that-never-reached-you',
   AlmostYours = 'almost-yours',
   ParticlePortrait = 'particle-portrait',
+  BehindTheSmile = 'behind-the-smile',
 }
 
 /**
@@ -19,6 +20,10 @@ export enum AnimationId {
  * animation in src/constants.ts is downloaded and initialized.
  */
 export const ANIMATION_REGISTRY = {
+  [AnimationId.BehindTheSmile]: async (): Promise<LoadedAnimation> => {
+    const { createBehindTheSmile } = await import('./behindTheSmile');
+    return { kind: 'story', mount: createBehindTheSmile };
+  },
   [AnimationId.Rose]: async (): Promise<LoadedAnimation> => {
     const { createRoseAnimation } = await import('./rose');
     return { kind: 'scene', create: () => createRoseAnimation() };

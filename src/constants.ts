@@ -1,5 +1,6 @@
 import { AnimationId } from './animations/registry';
 import type { DisplayMode, QualityLevel } from './engine/types';
+import { BEHIND_THE_SMILE_CONFIG } from './animations/behindTheSmile/config';
 
 export { AnimationId };
 export type { DisplayMode, QualityLevel };
@@ -11,7 +12,8 @@ export type { DisplayMode, QualityLevel };
 
 export const ENGINE_CONSTANTS = {
   // Active animation to trigger on load (defined in src/animations/registry.ts)
-  activeAnimation: AnimationId.ParticlePortrait,
+  activeAnimation: AnimationId.BehindTheSmile,
+  behindTheSmile: BEHIND_THE_SMILE_CONFIG,
 
   // Timing & transition speeds (higher seconds = slower, smoother)
   formationSpeed: 0.6, // Assemble / Disassemble speed (default was 0.46)

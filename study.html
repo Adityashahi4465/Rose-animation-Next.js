@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<title>Behind the Smile — neutral geometry study</title>
+<style>body { margin: 0; background: black } canvas { display: block }</style>
+<body>
+<script type="module">
+  import * as THREE from 'three';
+  import { surfaceZ } from './src/animations/behindTheSmile/geometry/sculpt';
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 50);
+  document.body.append(renderer.domElement);
+  const geometry = new THREE.PlaneGeometry(4.2, 2.3, 800, 440);
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i) + .32;
+    p.setXYZ(i, x, y, surfaceZ(x, y));
+  }
+  geometry.computeVertexNormals();
+  scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x999999, roughness: .67 })));
+  const key = new THREE.DirectionalLight(0xffffff, 2.5);
+  key.position.set(-3, 5, 4);
+  scene.add(key, new THREE.AmbientLight(0xffffff, .65));
+  function render() {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.position.set(.55, .24, Math.max(4.12, 7.25 / camera.aspect));
+    camera.lookAt(0, .19, 0);
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  }
+  addEventListener('resize', render);
+  render();
+</script>
+</body>
+</html>

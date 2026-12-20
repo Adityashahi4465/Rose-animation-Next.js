@@ -45,6 +45,7 @@ Open **`src/constants.ts`** and change `activeAnimation`:
 activeAnimation: 'rose' as AnimationId,
 ```
 Available options:
+- `'behind-the-smile'` — Procedural four-scene cinema with eye study, reaching hands, hesitant smile and returning tearful eyes. [Controls and audio setup](src/animations/behindTheSmile/README.md).
 - `'rose'` — Original Magical Rose
 - `'rose-morph'` — Rose that disperses and morphs into a Heart
 - `'a-love-that-never-reached-you'` — 30s 5-chapter story

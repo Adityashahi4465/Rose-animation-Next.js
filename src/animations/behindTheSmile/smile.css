@@ -1,0 +1,12 @@
+.behind-the-smile-active > .heading,
+.behind-the-smile-active > .top-actions,
+.behind-the-smile-active > .footer {
+  display: none;
+}
+
+.smile-viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
